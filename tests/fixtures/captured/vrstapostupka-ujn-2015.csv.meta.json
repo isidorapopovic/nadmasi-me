@@ -1,0 +1,11 @@
+{
+  "source_url": "https://data.gov.rs/s/resources/shifarnitsi/20261020-113728/vrstapostupka-ujn-2015.csv",
+  "dataset_id": "58ac43d3cbe3c810aa69cd4c",
+  "organization": "uprava-za-javne-nabavke (Канцеларија за јавне набавке)",
+  "license": "sodl (Serbian Open Data License)",
+  "captured_at_utc": "2026-12-20T22:53:00Z",
+  "http_status": 200,
+  "encoding_detected": "utf-8-sig",
+  "byte_size": 558,
+  "fixture_type": "CAPTURED_OFFICIAL_OPEN_DATA"
+}
