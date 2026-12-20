@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: procurement-intel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-procurement_intel}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PROC_MIGRATOR_PASSWORD: ${PROC_MIGRATOR_PASSWORD:?Set PROC_MIGRATOR_PASSWORD in .env}
+      PROC_INGESTOR_PASSWORD: ${PROC_INGESTOR_PASSWORD:?Set PROC_INGESTOR_PASSWORD in .env}
+      PROC_API_RO_PASSWORD: ${PROC_API_RO_PASSWORD:?Set PROC_API_RO_PASSWORD in .env}
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-procurement_intel}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    command:
+      - "postgres"
+      - "-c"
+      - "timezone=UTC"
+      - "-c"
+      - "client_encoding=UTF8"
+
+volumes:
+  pgdata:
