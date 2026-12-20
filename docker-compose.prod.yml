@@ -1,0 +1,88 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-procurement_intel}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PROC_MIGRATOR_PASSWORD: ${PROC_MIGRATOR_PASSWORD:?Set PROC_MIGRATOR_PASSWORD in .env}
+      PROC_INGESTOR_PASSWORD: ${PROC_INGESTOR_PASSWORD:?Set PROC_INGESTOR_PASSWORD in .env}
+      PROC_API_RO_PASSWORD: ${PROC_API_RO_PASSWORD:?Set PROC_API_RO_PASSWORD in .env}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-procurement_intel}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    command: ["postgres", "-c", "timezone=UTC", "-c", "client_encoding=UTF8"]
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: prod
+      DATABASE_URL: postgresql+psycopg://proc_api_ro:${PROC_API_RO_PASSWORD}@postgres:5432/${POSTGRES_DB:-procurement_intel}
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:?Set ADMIN_API_TOKEN in .env}
+      API_CORS_ORIGINS: ${API_CORS_ORIGINS:-http://localhost:8080}
+      LOG_JSON: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+    # Note: API runs read-only role `proc_api_ro`!
+    command:
+      - "python"
+      - "-c"
+      - "import uvicorn; from procurement_intel.config import load_settings; from procurement_intel.db import DatabaseSessionManager; from procurement_intel.api import create_app; s=load_settings(env_file=None); app=create_app(db_manager=DatabaseSessionManager(s.database_url), enable_docs=False); uvicorn.run(app, host='0.0.0.0', port=8000)"
+
+  ingestion:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    profiles: ["batch"]
+    restart: "no"
+    environment:
+      ENVIRONMENT: prod
+      DATABASE_URL: postgresql+psycopg://proc_ingestor:${PROC_INGESTOR_PASSWORD}@postgres:5432/${POSTGRES_DB:-procurement_intel}
+      DATABASE_MIGRATOR_URL: postgresql+psycopg://proc_migrator:${PROC_MIGRATOR_PASSWORD}@postgres:5432/${POSTGRES_DB:-procurement_intel}
+      RAW_STORE_PATH: /app/data/raw
+      LOG_JSON: "true"
+    volumes:
+      - rawdata:/app/data/raw
+      - docdata:/app/data/documents
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - backend
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
+  rawdata:
+  docdata:
