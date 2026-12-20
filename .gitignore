@@ -1,0 +1,55 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local raw archives, downloaded documents & database backups/dumps
+data/raw/
+data/documents/
+data/backups/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+*.bak
+
+# Local Antigravity skills pack (do not publish inside platform repo)
+antigravity-skills/
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+coverage/
+.coverage
+htmlcov/
+
+# Frontend / Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Logs & temporary files
+*.log
+*.tmp
+*.swp
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
