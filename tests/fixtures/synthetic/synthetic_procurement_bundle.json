@@ -1,0 +1,240 @@
+{
+  "_fixture_type": "SYNTHETIC",
+  "_warning": "SYNTHETIC TEST FIXTURE ONLY — NOT real data from jnportal.ujn.gov.rs or data.gov.rs. Do NOT use as evidence of live source integration.",
+  "companies": [
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-CA-001",
+      "source_url": null,
+      "pib": "100000001",
+      "mb": "07000001",
+      "legal_name_raw": "Јавно комунално предузеће Тест Београд",
+      "is_contracting_authority": true,
+      "is_economic_operator": false,
+      "authority_type_code": "public_enterprise",
+      "country_code": "RS",
+      "city_raw": "Београд"
+    },
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-EO-001",
+      "source_url": null,
+      "pib": "100000002",
+      "mb": "17000002",
+      "legal_name_raw": "Тест Инжењеринг д.о.о. Нови Сад",
+      "is_contracting_authority": false,
+      "is_economic_operator": true,
+      "registry_status": "ACTIVE",
+      "country_code": "RS",
+      "city_raw": "Нови Сад"
+    },
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-EO-002",
+      "source_url": null,
+      "pib": "100000003",
+      "mb": "17000003",
+      "legal_name_raw": "Test Gradnja d.o.o. Niš",
+      "is_contracting_authority": false,
+      "is_economic_operator": true,
+      "registry_status": "ACTIVE",
+      "country_code": "RS",
+      "city_raw": "Niš"
+    }
+  ],
+  "tenders": [
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-TND-001",
+      "source_url": null,
+      "portal_reference_number": "JN-SYN-2026-001",
+      "contracting_authority_natural_id": "SYN-CA-001",
+      "title_raw": "Набавка опреме за одржавање водоводне мреже",
+      "description_raw": "Синтетички тестни поступак подељен у две партије (SYNTHETIC).",
+      "primary_cpv_code": "42122000-0",
+      "object_type_code": "goods",
+      "procedure_type_code": "open",
+      "status_code": "AWARDED",
+      "estimated_value": "10000000.00",
+      "currency": "RSD",
+      "vat_basis": "VAT_EXCLUDED",
+      "is_divided_into_lots": true,
+      "is_framework_agreement": false,
+      "published_date_local": "2026-10-01",
+      "submission_deadline_local_date": "2026-11-01",
+      "submission_deadline_at_utc": "2026-11-01T11:00:00Z",
+      "source_updated_at_utc": "2026-11-15T09:30:00Z"
+    }
+  ],
+  "tender_notices": [
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-NTC-001",
+      "tender_natural_id": "SYN-TND-001",
+      "notice_type_code": "CALL_FOR_TENDERS",
+      "notice_number": "O-SYN-001",
+      "title_raw": "Јавни позив — Набавка опреме за одржавање водоводне мреже",
+      "published_date_local": "2026-10-01",
+      "published_at_utc": "2026-10-01T08:00:00Z"
+    },
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-NTC-002",
+      "tender_natural_id": "SYN-TND-001",
+      "notice_type_code": "CORRIGENDUM",
+      "notice_number": "O-SYN-002",
+      "title_raw": "Исправка конкурсне документације — продужење рока",
+      "published_date_local": "2026-10-15",
+      "published_at_utc": "2026-10-15T10:00:00Z"
+    }
+  ],
+  "tender_lots": [
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-LOT-001",
+      "tender_natural_id": "SYN-TND-001",
+      "lot_number": "1",
+      "title_raw": "Партија 1 — Пумпе високог притиска",
+      "cpv_code": "42122000-0",
+      "estimated_value": "6000000.00",
+      "currency": "RSD",
+      "vat_basis": "VAT_EXCLUDED",
+      "status_code": "AWARDED"
+    },
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-LOT-002",
+      "tender_natural_id": "SYN-TND-001",
+      "lot_number": "2",
+      "title_raw": "Партија 2 — Мерни инструменти",
+      "cpv_code": "38420000-5",
+      "estimated_value": "4000000.00",
+      "currency": "RSD",
+      "vat_basis": "VAT_EXCLUDED",
+      "status_code": "CANCELLED"
+    }
+  ],
+  "tender_bids": [
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-BID-001",
+      "tender_natural_id": "SYN-TND-001",
+      "lot_natural_id": "SYN-LOT-001",
+      "bidder_company_natural_id": "SYN-EO-001",
+      "bid_value": "5450000.00",
+      "currency": "RSD",
+      "vat_basis": "VAT_EXCLUDED",
+      "is_joint_bid": false,
+      "rank": 1,
+      "status_code": "AWARDED",
+      "submitted_at_utc": "2026-10-30T14:20:00Z"
+    },
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-BID-002",
+      "tender_natural_id": "SYN-TND-001",
+      "lot_natural_id": "SYN-LOT-001",
+      "bidder_company_natural_id": "SYN-EO-002",
+      "bid_value": "5890000.00",
+      "currency": "RSD",
+      "vat_basis": "VAT_EXCLUDED",
+      "is_joint_bid": true,
+      "rank": 2,
+      "status_code": "ACCEPTED",
+      "submitted_at_utc": "2026-10-31T09:10:00Z"
+    },
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-BID-003",
+      "tender_natural_id": "SYN-TND-001",
+      "lot_natural_id": "SYN-LOT-002",
+      "bidder_company_natural_id": "SYN-EO-002",
+      "bid_value": null,
+      "currency": "RSD",
+      "vat_basis": "UNKNOWN",
+      "is_joint_bid": false,
+      "rank": null,
+      "status_code": "REJECTED",
+      "rejection_reason_raw": "Непотпуна документација (синтетички пример)",
+      "submitted_at_utc": "2026-10-31T10:00:00Z"
+    }
+  ],
+  "tender_awards": [
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-AWD-001",
+      "tender_natural_id": "SYN-TND-001",
+      "lot_natural_id": "SYN-LOT-001",
+      "winning_bid_natural_id": "SYN-BID-001",
+      "winning_company_natural_id": "SYN-EO-001",
+      "decision_number": "ODL-SYN-001",
+      "decision_date_local": "2026-11-10",
+      "decision_type": "AWARD",
+      "awarded_value": "5400000.00",
+      "currency": "RSD",
+      "vat_basis": "VAT_EXCLUDED",
+      "total_offers_count": 2,
+      "valid_offers_count": 2,
+      "legal_basis_raw": "Економски најповољнија понуда (синтетички)"
+    },
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-AWD-002",
+      "tender_natural_id": "SYN-TND-001",
+      "lot_natural_id": "SYN-LOT-002",
+      "winning_bid_natural_id": null,
+      "winning_company_natural_id": null,
+      "decision_number": "ODL-SYN-002",
+      "decision_date_local": "2026-11-10",
+      "decision_type": "CANCEL",
+      "awarded_value": null,
+      "currency": "RSD",
+      "vat_basis": "UNKNOWN",
+      "total_offers_count": 1,
+      "valid_offers_count": 0,
+      "legal_basis_raw": "Нема прихватљивих понуда (синтетички)"
+    }
+  ],
+  "contracts": [
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-CTR-001",
+      "tender_natural_id": "SYN-TND-001",
+      "lot_natural_id": "SYN-LOT-001",
+      "award_natural_id": "SYN-AWD-001",
+      "contracting_authority_natural_id": "SYN-CA-001",
+      "supplier_company_natural_id": "SYN-EO-001",
+      "contract_number": "UG-SYN-2026-001",
+      "contract_type": "CONTRACT",
+      "signed_date_local": "2026-11-20",
+      "effective_from_date": "2026-11-25",
+      "effective_to_date": "2027-11-25",
+      "final_contract_value": "6480000.00",
+      "currency": "RSD",
+      "vat_basis": "VAT_INCLUDED",
+      "status_code": "ACTIVE"
+    }
+  ],
+  "tender_documents": [
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-DOC-001",
+      "tender_natural_id": "SYN-TND-001",
+      "notice_natural_id": "SYN-NTC-001",
+      "document_category": "TENDER_DOCS",
+      "original_filename": "Konkursna_dokumentacija_SYNTHETIC.pdf",
+      "mime_type": "application/pdf",
+      "download_status": "PENDING"
+    },
+    {
+      "source_system": "synthetic_test",
+      "source_natural_id": "SYN-DOC-002",
+      "tender_natural_id": "SYN-TND-001",
+      "contract_natural_id": "SYN-CTR-001",
+      "document_category": "CONTRACT",
+      "original_filename": "Ugovor_SYNTHETIC.pdf",
+      "mime_type": "application/pdf",
+      "download_status": "PENDING"
+    }
+  ]
+}
