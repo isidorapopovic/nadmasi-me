@@ -9,9 +9,9 @@ import threading
 from pathlib import Path
 
 import click
-from alembic import command
 from alembic.config import Config
 
+from alembic import command
 from procurement_intel.config import load_settings
 from procurement_intel.db import DatabaseSessionManager
 from procurement_intel.ingestion import (
@@ -20,6 +20,7 @@ from procurement_intel.ingestion import (
     RetryManager,
     recover_stale_runs,
 )
+from procurement_intel.ingestion.reprocess import reprocess_raw_artifacts, run_backfill
 from procurement_intel.logging import configure_logging
 from procurement_intel.sources import LocalExportAdapter
 from procurement_intel.storage import LocalRawArtifactStore
@@ -179,6 +180,141 @@ def replay_failed_cmd(source_system: str | None, max_retries: int) -> None:
             mgr = RetryManager(session, max_retries=max_retries)
             open_rows = mgr.get_open_failures(source_system=source_system)
         click.echo(json.dumps({"eligible_open_failures": len(open_rows)}))
+    finally:
+        manager.dispose()
+
+
+@cli.command("backfill")
+@click.option("--source", "source_system", default="official_export", show_default=True)
+@click.option("--export-file", type=click.Path(exists=True, dir_okay=False), required=True)
+@click.option("--from", "from_date", default=None, help="Inclusive start date YYYY-MM-DD.")
+@click.option("--to", "to_date", default=None, help="Inclusive end date YYYY-MM-DD.")
+@click.option("--dry-run", is_flag=True, default=False, help="Preview matched records without writing.")
+def backfill_cmd(
+    source_system: str,
+    export_file: str,
+    from_date: str | None,
+    to_date: str | None,
+    dry_run: bool,
+) -> None:
+    """Idempotently backfill historical procurement records within a date range."""
+    from datetime import date as _date
+
+    settings = load_settings()
+    configure_logging(settings.log_level, json_output=settings.log_json)
+    parsed_from = _date.fromisoformat(from_date) if from_date else None
+    parsed_to = _date.fromisoformat(to_date) if to_date else None
+    adapter = LocalExportAdapter(export_file, source_system=source_system)
+    records = list(adapter.iter_records())
+
+    manager = DatabaseSessionManager(settings.database_url, echo=settings.database_echo)
+    try:
+        with manager.session() as session:
+            raw_store = LocalRawArtifactStore(
+                settings.raw_store_path, session_getter=lambda: session
+            )
+            summary = run_backfill(
+                session=session,
+                raw_store=raw_store,
+                source_system=source_system,
+                records=records,
+                from_date=parsed_from,
+                to_date=parsed_to,
+                dry_run=dry_run,
+            )
+        click.echo(
+            json.dumps(
+                {
+                    "source_system": summary.source_system,
+                    "from_date": summary.from_date.isoformat() if summary.from_date else None,
+                    "to_date": summary.to_date.isoformat() if summary.to_date else None,
+                    "dry_run": summary.dry_run,
+                    "matched_records": summary.matched_records,
+                    "processed_records": summary.processed_records,
+                    "inserted": summary.inserted,
+                    "updated": summary.updated,
+                    "unchanged": summary.unchanged,
+                    "failed": summary.failed,
+                }
+            )
+        )
+    finally:
+        manager.dispose()
+
+
+@cli.command("reprocess-raw")
+@click.option("--source", "source_system", default=None, help="Filter by source system.")
+@click.option("--batch-id", default=None, help="Filter by ingestion run UUID.")
+@click.option("--failed-only", is_flag=True, default=False, help="Replay only OPEN failed records.")
+@click.option("--dry-run", is_flag=True, default=False, help="Preview without modifying DB.")
+def reprocess_raw_cmd(
+    source_system: str | None,
+    batch_id: str | None,
+    failed_only: bool,
+    dry_run: bool,
+) -> None:
+    """Reprocess immutable raw artifacts or failed records without destroying originals."""
+    settings = load_settings()
+    configure_logging(settings.log_level, json_output=settings.log_json)
+    manager = DatabaseSessionManager(settings.database_url, echo=settings.database_echo)
+    try:
+        with manager.session() as session:
+            raw_store = LocalRawArtifactStore(
+                settings.raw_store_path, session_getter=lambda: session
+            )
+            summary = reprocess_raw_artifacts(
+                session=session,
+                raw_store=raw_store,
+                source_system=source_system,
+                batch_id=batch_id,
+                failed_only=failed_only,
+                dry_run=dry_run,
+            )
+        click.echo(
+            json.dumps(
+                {
+                    "source_system": summary.source_system,
+                    "batch_id": summary.batch_id,
+                    "failed_only": summary.failed_only,
+                    "dry_run": summary.dry_run,
+                    "artifacts_found": summary.artifacts_found,
+                    "reprocessed_ok": summary.reprocessed_ok,
+                    "reprocessed_failed": summary.reprocessed_failed,
+                }
+            )
+        )
+    finally:
+        manager.dispose()
+
+
+@cli.command("ingest-live-authorized")
+@click.option("--ted-pages", default=2, show_default=True, type=int)
+@click.option("--ted-page-size", default=25, show_default=True, type=int)
+@click.option("--wb-pages", default=2, show_default=True, type=int)
+@click.option("--wb-page-size", default=25, show_default=True, type=int)
+def ingest_live_authorized_cmd(
+    ted_pages: int, ted_page_size: int, wb_pages: int, wb_page_size: int
+) -> None:
+    """Run orchestrated 10-step live ingestion from authorized TED Europa v3 & World Bank APIs."""
+    from procurement_intel.ingestion.phase11_pipeline import ingest_live_ted_and_world_bank
+
+    settings = load_settings()
+    configure_logging(settings.log_level, json_output=settings.log_json)
+    manager = DatabaseSessionManager(settings.database_url, echo=settings.database_echo)
+    try:
+        with manager.session() as session:
+            raw_store = LocalRawArtifactStore(
+                settings.raw_store_path, session_getter=lambda: session
+            )
+            result = ingest_live_ted_and_world_bank(
+                session=session,
+                raw_store=raw_store,
+                ted_pages=ted_pages,
+                ted_page_size=ted_page_size,
+                wb_pages=wb_pages,
+                wb_page_size=wb_page_size,
+            )
+        click.echo(json.dumps(result, ensure_ascii=False))
     finally:
         manager.dispose()
 

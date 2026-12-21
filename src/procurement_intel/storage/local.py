@@ -5,9 +5,9 @@ from __future__ import annotations
 import os
 import re
 import tempfile
+from collections.abc import Callable
 from datetime import UTC
 from pathlib import Path
-from typing import Callable
 from uuid import uuid4
 
 from sqlalchemy import select

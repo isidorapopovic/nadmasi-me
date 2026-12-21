@@ -8,13 +8,16 @@ manual exports without modifying database or business logic.
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 from collections.abc import Iterator
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import defusedxml.ElementTree as ET
 from openpyxl import load_workbook
 
 from procurement_intel.errors import PermanentParseError
@@ -22,8 +25,26 @@ from procurement_intel.sources.data_gov_rs import decode_csv_bytes
 from procurement_intel.sources.protocol import RawSourceRecord
 
 
+@dataclass(frozen=True)
+class IngestionManifest:
+    file_name: str
+    file_sha256: str
+    file_format: str
+    source_system: str
+    data_category: str
+    total_rows: int
+    valid_rows: int
+    duplicate_rows: int
+    quarantined_rows: int
+    quarantine_errors: list[str]
+    created_at_utc: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
 class LocalExportAdapter:
-    """Reads user-supplied official CSV, XLSX, or JSON export files."""
+    """Reads user-supplied official CSV, XLSX, JSON, XML, or tender PDF files."""
 
     def __init__(
         self,
@@ -103,7 +124,98 @@ class LocalExportAdapter:
             finally:
                 wb.close()
 
+        if suffix == ".xml":
+            try:
+                root = ET.fromstring(self._path.read_bytes())
+            except Exception as exc:
+                raise PermanentParseError(f"Invalid XML export: {exc}") from exc
+            rows_xml: list[dict[str, Any]] = []
+            children = list(root)
+            if not children:
+                return []
+            for elem in children:
+                row_dict = {
+                    child.tag: self._clean_empty(child.text)
+                    for child in elem
+                }
+                for attr_k, attr_v in elem.attrib.items():
+                    row_dict.setdefault(attr_k, self._clean_empty(attr_v))
+                if any(v is not None for v in row_dict.values()):
+                    rows_xml.append(row_dict)
+            return rows_xml
+
+        if suffix == ".pdf":
+            from procurement_intel.documents.adapters import PdfParserAdapter
+
+            raw_bytes = self._path.read_bytes()
+            sha = hashlib.sha256(raw_bytes).hexdigest()
+            parsed = PdfParserAdapter().parse(raw_bytes, filename=self._path.name)
+            return [
+                {
+                    self._natural_id_field: f"pdf-{sha[:12]}",
+                    "title_raw": self._path.stem,
+                    "description_raw": parsed.full_text[:10000] if parsed.full_text else None,
+                    "document_filename": self._path.name,
+                    "document_sha256": sha,
+                    "page_count": parsed.page_count,
+                    "extraction_status": parsed.status,
+                    "data_category": "USER_PROVIDED",
+                }
+            ]
+
         raise PermanentParseError(f"Unsupported export format: {suffix!r}")
+
+    def parse_with_manifest(self) -> tuple[list[RawSourceRecord], IngestionManifest]:
+        """Parse export with duplicate detection, quarantine isolation, and SHA-256 manifest."""
+        raw_bytes = self._path.read_bytes()
+        file_sha = hashlib.sha256(raw_bytes).hexdigest()
+        fetched_at = datetime.now(tz=UTC)
+        rows = self._load_rows()
+
+        seen_ids: set[str] = set()
+        valid: list[RawSourceRecord] = []
+        dup_count = 0
+        quarantine_errors: list[str] = []
+
+        for idx, raw_row in enumerate(rows, start=1):
+            mapped = self._remap(raw_row)
+            nat_id = mapped.get(self._natural_id_field)
+            if nat_id is None or str(nat_id).strip() == "":
+                quarantine_errors.append(
+                    f"Row {idx}: missing required natural ID field {self._natural_id_field!r}"
+                )
+                continue
+            clean_id = str(nat_id).strip()
+            if clean_id in seen_ids:
+                dup_count += 1
+                continue
+            seen_ids.add(clean_id)
+            mapped.setdefault("data_category", "USER_PROVIDED")
+            valid.append(
+                RawSourceRecord(
+                    source_system=self.source_system,
+                    entity_type=self._entity_type,
+                    source_natural_id=clean_id,
+                    source_url=mapped.get("source_url"),
+                    payload=mapped,
+                    fetched_at_utc=fetched_at,
+                )
+            )
+
+        manifest = IngestionManifest(
+            file_name=self._path.name,
+            file_sha256=file_sha,
+            file_format=self._path.suffix.lower().lstrip("."),
+            source_system=self.source_system,
+            data_category="USER_PROVIDED",
+            total_rows=len(rows),
+            valid_rows=len(valid),
+            duplicate_rows=dup_count,
+            quarantined_rows=len(quarantine_errors),
+            quarantine_errors=quarantine_errors[:50],
+            created_at_utc=fetched_at.isoformat(),
+        )
+        return valid, manifest
 
     def iter_records(self) -> Iterator[RawSourceRecord]:
         fetched_at = datetime.now(tz=UTC)

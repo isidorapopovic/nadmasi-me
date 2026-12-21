@@ -4,7 +4,7 @@ from procurement_intel.sources.data_gov_rs import (
     decode_csv_bytes,
     parse_codebook_csv,
 )
-from procurement_intel.sources.export_adapter import LocalExportAdapter
+from procurement_intel.sources.export_adapter import IngestionManifest, LocalExportAdapter
 from procurement_intel.sources.http_client import (
     DisallowedHostError,
     HttpResponse,
@@ -18,6 +18,13 @@ from procurement_intel.sources.protocol import (
     RawSourceRecord,
     TenderDetailAdapter,
 )
+from procurement_intel.sources.registry import (
+    SourceClassification,
+    SourceDescriptor,
+    SourceRegistry,
+)
+from procurement_intel.sources.ted_eu import TedEuAdapter, build_ted_query
+from procurement_intel.sources.world_bank import WorldBankProcurementAdapter
 
 __all__ = [
     "DataGovRsAdapter",
@@ -25,13 +32,20 @@ __all__ = [
     "DisallowedHostError",
     "ExportAdapter",
     "HttpResponse",
+    "IngestionManifest",
     "LocalExportAdapter",
     "NoticeDiscoveryAdapter",
     "OpenDataResource",
     "PoliteHttpClient",
     "RawSourceRecord",
     "RobotDisallowedError",
+    "SourceClassification",
+    "SourceDescriptor",
+    "SourceRegistry",
+    "TedEuAdapter",
     "TenderDetailAdapter",
+    "WorldBankProcurementAdapter",
+    "build_ted_query",
     "decode_csv_bytes",
     "parse_codebook_csv",
 ]
