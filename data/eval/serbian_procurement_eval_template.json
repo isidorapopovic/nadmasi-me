@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "template_status": "UNVERIFIED_TEMPLATE_AWAITING_HUMAN_ANNOTATION",
+  "target_question_count": 100,
+  "instructions_sr": "Popuniti stvarnim pitanjima iz konkursne dokumentacije na srpskoj latinici i ćirilici. Polje human_approved mora ostati false dok ljudski recenzent ne verifikuje citat, broj strane i očekivani odgovor.",
+  "categories": [
+    "eligibility_requirements",
+    "required_certificates",
+    "required_licenses",
+    "financial_requirements",
+    "guarantees",
+    "technical_specifications",
+    "evaluation_criteria",
+    "delivery_deadlines",
+    "payment_terms",
+    "exclusion_criteria",
+    "abstention_unanswerable"
+  ],
+  "annotations": [
+    {
+      "id": "template-slot-001",
+      "question": "",
+      "script": "latin",
+      "expected_answer": "",
+      "document_id": "",
+      "page_number": null,
+      "evidence_quotation": "",
+      "reviewer_name": "",
+      "reviewer_comment": "Template slot — replace with real verified Serbian procurement question.",
+      "should_abstain": false,
+      "human_approved": false,
+      "approved_by": null,
+      "approved_at_utc": null,
+      "created_at_utc": "2026-12-21T00:00:00+00:00"
+    }
+  ]
+}
