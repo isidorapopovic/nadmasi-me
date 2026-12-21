@@ -9,5 +9,5 @@
 - **Deliverables:** `src/procurement_intel/ai/rag_qa.py` + prompt-injection canary tests.
 
 ### `P9C-T03` — Structured Eligibility Extraction & Human Eval Benchmark
-- **Status:** `NOT_STARTED` | **Depends on:** `P9C-T02`
-- **Deliverables:** Evaluation report vs human-annotated Serbian tender PDFs (`100%` valid citations).
+- **Status:** `BLOCKED` (`REOPENED — BLOCKED_HUMAN_REVIEW` in Phase 12 audit: `0/100` ground-truth answers/quotations/pages populated) | **Depends on:** `P9C-T02`
+- **Deliverables:** `docs/ai-evaluation-results.md` + `data/eval/phase11_real_candidate_questions.json`.

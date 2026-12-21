@@ -88,3 +88,69 @@
 - `src/procurement_intel/monitoring.py` — `check_freshness(...)` alerting on stale runs (>36h), `FAILED`/`FAILED_DQ`, and open failed-record backlogs.
 - `deploy/backup/{backup-postgres.sh,restore-verify.sh}` & `docs/runbooks/operations-and-deployment.md`.
 - `docs/phase8-readiness-report.md` — honest security review & **`CONDITIONAL GO (Staging Ready)`** release recommendation.
+
+
+## 2026-12-21 — Full Remediation, Staging Validation & Phase 9 (009a–009d)
+- **PostgreSQL 16 & Docker (`P1-T03`, `P8-T04`, `P8-T06`, `P8-T07`):** Fixed `docker/postgres/init-roles.sh` (LF, `set_config` silent password binding, `proc_migrator` ownership), `.gitattributes`, `alembic/versions/0001_initial_foundation.py` grant preservation, and missing runtime dependencies in `pyproject.toml`. Verified live PG 16.14 RBAC, Alembic `0001`–`0004` round-trips, `pg_dump`/`pg_restore` drill (5.08s), and `docker-compose.prod.yml` staging boot & restart recovery.
+- **Technical Debt & Multi-Source Registry (P3, P6):** Added `src/procurement_intel/sources/registry.py`, `src/procurement_intel/ingestion/reprocess.py` (`backfill` & `reprocess-raw` CLI subcommands), `src/procurement_intel/api/rate_limit.py` (`SlidingWindowRateLimiter` with HTTP `429` + `Retry-After`), and `alembic/versions/0004_phase9_intelligence.py` (`mart.mv_*` views + Phase 9 tables).
+- **Phase 9 (`009a`–`009d`):**
+  - `src/procurement_intel/analytics/risk_indicators.py` — explainable non-accusatory risk indicators with `NOT_YET_PUBLIC` suppression & HHI concentration.
+  - `src/procurement_intel/alerts/amendments.py` — deduplicated amendment diff events & watchlist subscription matching.
+  - `src/procurement_intel/search/hybrid.py` — incremental `core.document_chunks` indexing & Serbian Latin/Cyrillic hybrid RRF search.
+  - `src/procurement_intel/ai/{pii_redactor.py,rag_qa.py}` — Serbian ZZPL PII redaction (JMBG/phone/email/bank; preserves PIB/MB), prompt-injection defense, post-generation grounding verifier, citation-grounded Q&A, and eligibility extraction.
+  - `src/procurement_intel/analytics/{price_analysis.py,competitors.py}` & `src/procurement_intel/matching/engine.py` — currency/VAT-safe price bands, observed competitor/consortium analytics, and explainable tender matching.
+  - `src/procurement_intel/api/intelligence_routes.py`, `src/procurement_intel/eval/benchmark.py`, `frontend/src/pages/IntelligencePage.tsx`, `frontend/e2e/app.spec.ts`.
+- **Verification:** `69 passed, 0 failed, 0 skipped` on live PG 16.14; Vite strict build passed; Playwright E2E + axe-core WCAG AA (`1 passed`, 0 critical/serious violations) against live Docker staging stack; Bandit `0` med/high issues.
+
+
+## 2026-12-21 — Phase 10 & Phase 11: Commercial MVP, Real Authorized Data Ingestion, ER, Lifecycle & DQ
+- **Phase 10:** `TedEuAdapter`, `LocalExportAdapter` XML/PDF/manifest support, `AnnotationStore` + 100-question template + `EvaluationPage.tsx`, document-based Commercial MVP (`commercial/assessment.py`, `TenderAssessmentPage.tsx`, `/api/v1/commercial/*`).
+- **Phase 11:**
+  - `alembic/versions/0005_phase11_lifecycle_and_er.py` & `src/procurement_intel/db/models/lifecycle.py` (`core.procurement_lifecycle_events`, `core.entity_resolution_candidates`, `meta.data_quality_reports`, `mart.refresh_all_marts()`).
+  - `src/procurement_intel/sources/ted_eu.py` (paginated backfill, date/CPV query builder, exponential backoff + jitter) & `src/procurement_intel/sources/world_bank.py` (`WorldBankProcurementAdapter`, CC-BY 4.0).
+  - `src/procurement_intel/enrichment/entity_resolution.py`, `src/procurement_intel/analytics/lifecycle.py`, `src/procurement_intel/quality/framework.py`, `src/procurement_intel/ingestion/phase11_pipeline.py` + `ingest-live-authorized` CLI.
+  - **Live Populated DB (`procurement_intel` on PG 16.14):** `100` real authorized international procurement procedures involving Serbia (`50` TED Europa v3 + `50` World Bank Serbia), `100` lifecycle events, `4/4` `mart.mv_*` views refreshed, `6/6` DQ checks passed, `0` duplicates on idempotent Pass 2, and `100` unverified real-document evaluation candidates in `data/eval/phase11_real_candidate_questions.json`.
+  - Live DQ/coverage/ER dashboard exposed via `/api/v1/sources/live-metrics`, `/api/v1/admin/dq-coverage`, and `AdminPage.tsx`.
+
+
+## 2026-12-21 — Phase 13: Structural Test Isolation & Real Multi-Entity Corpus
+- **Structural Test Isolation (`P13-T01`):** `docker-compose.test.yml` + `docker/postgres/init-test-roles.sh` (ephemeral tmpfs PG16 on `127.0.0.1:5439` with separate `proc_test_*` credentials verified unable to connect to `procurement_intel` on `5432`).
+- **Real Populated Corpus (`P13-T02`–`P13-T09`):** `src/procurement_intel/ingestion/phase13_enrichment.py` + `src/procurement_intel/documents/ocr_quality.py`. Live `procurement_intel` (PG 16.14) now holds: **`231` procedures**, **`175` notices**, **`166` companies** (`98` buyers, `68` suppliers), **`101` awards**, **`135` real stored documents** (`35` TED XML/HTML + `100` WB CC-BY 4.0 HTML), **`576` indexed search chunks**, **`372` lifecycle events**, **`19` ER review candidates**, and **`409` immutable raw artifacts**.
+- **Strict Eval Gate & Ruff Cleanup (`P13-T11`, `P13-T12`):** `AnnotationStore.approve(...)` rejects answerable records missing ground truth; `100` candidates in `data/eval/phase11_real_candidate_questions.json` linked 1:1 to real stored & indexed documents (`human_approved: false`); `38` functional Ruff warnings fixed.
+
+
+---
+
+## Phase 14 — Advanced Document Intelligence & Hybrid Retrieval (Verified 2026-12-21)
+
+- **Containerized Serbian OCR Runtime (`docker/Dockerfile.backend`):** `tesseract-ocr 5.5.0` with `srp` (Cyrillic), `srp_latn` (Latin), `eng`, `poppler-utils`, `pytesseract`, and `Pillow` integrated with `ocr_quality.py` (verified live in `nadmasi-backend-ocr:p14`).
+- **Multi-Document Bundles & Layout-Aware Parsing (`src/procurement_intel/documents/bundles.py`):** 11-category bundle classification, HTML/pipe table & heading extraction using honest structural locators (`section:*`, `table:*`, `page:*`), and structure-aware semantic chunking (`560` chunks across `135` real docs).
+- **Hybrid Retrieval v2 (`src/procurement_intel/search/retrieval_v2.py`):** Local CPU-only 128-dim `local_multilingual_ngram_v2_d128` embeddings + BM25 with CPV/PIB/ISO/date boost + RRF + deterministic pairwise reranker (`14–16 ms` avg query latency).
+- **14-Category Structured Requirements & Amendment Diff (`src/procurement_intel/documents/requirements_v2.py`):** Deterministic European currency/threshold/deadline extraction (`158` requirements across `135` real docs) + `diff_requirement_sets` distinguishing confirmed amendments from unconfirmed newer documents.
+- **Deterministic Citation Verification & Grounded Q&A v2 (`src/procurement_intel/ai/citation_verifier.py`):** 7-check citation validator, cross-document contradiction detection, prompt-injection defense, and Serbian ZZPL PII redaction.
+- **Upgraded Workspaces:** Multi-document bundle workspace (`POST /api/v1/commercial/assess-bundle`, `TenderAssessmentPage.tsx`) and human review approve/reject/correct workflow with audit trail (`POST /api/v1/eval/annotations/{id}/decision`, `EvaluationPage.tsx`).
+- **Verification:** `83 passed, 3 skipped` on structurally isolated ephemeral PG16 (`:5439`), `Bandit=0`, `tsc --noEmit && vite build` passing (`42` modules).
+
+
+---
+
+## Phase 15 — AI Evaluation Governance, Experiment Registry & Semantic Model Adapters (Verified 2026-12-21)
+
+- **Evaluation Dataset Governance (`src/procurement_intel/eval/governance.py`):** Procedure-grouped `dev`/`val`/`frozen_test` splits (`0` procedure leakage), document SHA-256 tracking, 18-category coverage auditing (`data/eval/phase15_dataset_v1.json`).
+- **Evaluation Metrics Suite (`src/procurement_intel/eval/metrics.py`):** `Precision@1/@3/@5/@10`, `Recall@3/@5/@10`, `MRR`, `nDCG@5/@10`, `MAP`, requirement extraction P/R/F1, deterministic citation validity vs semantic entailment separation, and exact OCR CER/WER — enforcing `BLOCKED_HUMAN_REVIEW` when verified ground truth is absent.
+- **Reproducible Experiment Registry (`src/procurement_intel/eval/experiment_registry.py`):** Lightweight JSON + CSV experiment tracking (`docs/evidence/P15-experiment-registry.json` & `.csv`) with git commit, hardware, RSS, peak Python memory, and latency percentiles.
+- **Semantic Model Catalog & `VectorModelStore` (`src/procurement_intel/search/semantic_models.py`):** Strict separation of `DETERMINISTIC_NGRAM_BASELINE` from `PRETRAINED_TRANSFORMER` / `PRETRAINED_CROSS_ENCODER`, E5 `query: `/`passage: ` prefixing, and dimension-enforced exact cosine search (`315 KiB`, `7.20 ms` p50 on `560` real chunks).
+- **Upgraded 8-Action Human Annotation Workspace (`annotations.py`, `commercial_routes.py`, `EvaluationPage.tsx`):** Supports `APPROVE`, `CORRECT_ANSWER`, `CORRECT_EVIDENCE`, `CHANGE_LOCATOR`, `REJECT`, `MARK_UNANSWERABLE`, `FLAG_AMBIGUOUS`, and `REQUEST_EXPERT_REVIEW`.
+- **Verification:** `88 passed, 3 skipped` on structurally isolated ephemeral PG16 (`:5439`), `Bandit=0`, frontend `tsc --noEmit && vite build` passing (`42` modules).
+
+
+---
+
+## Phase 15B — Live CPU ML Runtime, Pretrained Semantic Retrieval & Zero-Skip PG Verification (Verified 2026-12-21)
+
+- **Optional CPU ML Runtime (`pyproject.toml` `[ml]`):** Pinned `sentence-transformers==6.3.0`, `transformers==5.27.1`, `tokenizers==0.23.3`, `huggingface-hub==2.8.0`, `torch==2.11.0+cpu`; core deterministic platform continues functioning with ML disabled.
+- **Live Pretrained Models (`src/procurement_intel/search/semantic_models.py`, `scripts/run_phase15b_ml_pipeline.py`):**
+  - `PretrainedMultilingualEmbedder` (`intfloat/multilingual-e5-small`, 384d, MIT) embedded `560/560` real chunks (`875 KiB`, `docs/evidence/p15b_e5_small_embeddings.json`, sr Latin/Cyrillic cosine `0.9371`).
+  - `PretrainedCrossEncoderReranker` (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, Apache-2.0) executed in `EXP-G` (`653.51 ms` p50, optional).
+- **Executed Experiments & Workqueue:** `EXP-D` (`50.85 ms` p50), `EXP-E` (`83.78 ms` p50), `EXP-G` (`653.51 ms` p50) recorded in `docs/evidence/P15B-experiment-registry.csv`; `30` `dev` candidates staged in `data/eval/phase15b_dev30_workqueue.json` (`UNVERIFIED`).
+- **Verification:** **`91 passed, 0 skipped`** (`33.15s`) on structurally isolated ephemeral PG16 (`:5439`), `Bandit=0`, frontend `tsc --noEmit && vite build` passing.

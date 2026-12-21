@@ -1,0 +1,117 @@
+{
+  "real_documents_processed": 135,
+  "existing_fixed_chunks": 576,
+  "existing_fixed_avg_chars": 549.1,
+  "semantic_chunks_produced": 560,
+  "semantic_avg_chars": 564.4,
+  "chunking_elapsed_ms": 163.37,
+  "doc_categories": {
+    "MAIN_TENDER_NOTICE": 133,
+    "AMENDMENT": 2
+  },
+  "requirements_extracted_total": 158,
+  "requirements_with_numeric_threshold": 14,
+  "requirements_with_deadline": 4,
+  "requirements_by_category": {
+    "professional_experience": 97,
+    "personnel_requirements": 27,
+    "submission_deadlines": 11,
+    "technical_capacity": 3,
+    "registration_requirements": 5,
+    "certifications": 6,
+    "equipment_requirements": 6,
+    "performance_guarantees": 2,
+    "financial_capacity": 1
+  },
+  "requirement_extraction_ms": 542.67,
+  "hybrid_index_build_ms": 2013.78,
+  "embedding_model": "local_multilingual_ngram_v2_d128",
+  "embedding_dimensions": 128,
+  "embedding_license": "MIT (in-repo deterministic CPU-only)",
+  "resumable_incremental_runs": {
+    "pass1_partial_50_docs": {
+      "documents_seen": 50,
+      "documents_processed": 50,
+      "documents_skipped_unchanged": 0,
+      "chunks_total": 250,
+      "embeddings_computed": 249,
+      "embeddings_reused_from_cache": 1,
+      "model_version": "local_multilingual_ngram_v2_d128",
+      "embedding_dimensions": 128,
+      "model_license": "MIT (in-repo deterministic CPU-only)",
+      "elapsed_ms": 8185.58,
+      "peak_memory_mib": 2.263,
+      "checkpoint_path": "docs\\evidence\\p14_resumable_checkpoint.json"
+    },
+    "pass2_resume_135_docs": {
+      "documents_seen": 135,
+      "documents_processed": 85,
+      "documents_skipped_unchanged": 50,
+      "chunks_total": 560,
+      "embeddings_computed": 303,
+      "embeddings_reused_from_cache": 257,
+      "model_version": "local_multilingual_ngram_v2_d128",
+      "embedding_dimensions": 128,
+      "model_license": "MIT (in-repo deterministic CPU-only)",
+      "elapsed_ms": 11494.34,
+      "peak_memory_mib": 4.979,
+      "checkpoint_path": "docs\\evidence\\p14_resumable_checkpoint.json"
+    },
+    "pass3_unchanged_recheck": {
+      "documents_seen": 135,
+      "documents_processed": 0,
+      "documents_skipped_unchanged": 135,
+      "chunks_total": 560,
+      "embeddings_computed": 0,
+      "embeddings_reused_from_cache": 560,
+      "model_version": "local_multilingual_ngram_v2_d128",
+      "embedding_dimensions": 128,
+      "model_license": "MIT (in-repo deterministic CPU-only)",
+      "elapsed_ms": 1506.52,
+      "peak_memory_mib": 4.979,
+      "checkpoint_path": "docs\\evidence\\p14_resumable_checkpoint.json"
+    }
+  },
+  "retrieval_modes": {
+    "sparse": {
+      "queries": 10,
+      "non_empty_hits": 10,
+      "zero_result_rate": 0.0,
+      "avg_latency_ms": 70.48,
+      "p95_latency_ms": 77.89,
+      "avg_top1_score": 10.0297
+    },
+    "dense": {
+      "queries": 10,
+      "non_empty_hits": 10,
+      "zero_result_rate": 0.0,
+      "avg_latency_ms": 84.98,
+      "p95_latency_ms": 65.84,
+      "avg_top1_score": 0.6495
+    },
+    "hybrid": {
+      "queries": 10,
+      "non_empty_hits": 10,
+      "zero_result_rate": 0.0,
+      "avg_latency_ms": 38.21,
+      "p95_latency_ms": 45.13,
+      "avg_top1_score": 0.0293
+    },
+    "hybrid_rerank": {
+      "queries": 10,
+      "non_empty_hits": 10,
+      "zero_result_rate": 0.0,
+      "avg_latency_ms": 39.75,
+      "p95_latency_ms": 43.26,
+      "avg_top1_score": 0.6707
+    }
+  },
+  "sample_grounded_qa": {
+    "procedure_id": "5be953d7-7009-4229-80f6-0df491f36db8",
+    "abstained": false,
+    "citations_verified": 3,
+    "confidence": 0.35,
+    "query_class": "DEADLINE"
+  },
+  "human_ground_truth_accuracy": "UNAVAILABLE_BLOCKED_HUMAN_REVIEW (0/100 verified ground-truth answers)"
+}

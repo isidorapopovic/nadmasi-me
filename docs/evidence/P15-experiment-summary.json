@@ -1,0 +1,187 @@
+{
+  "governed_dataset_summary": {
+    "raw_candidates_input": 100,
+    "retained_governed_records": 100,
+    "removed_or_revised_count": 0,
+    "procedure_leakage_across_splits": 0,
+    "split_counts": {
+      "frozen_test": 20,
+      "dev": 60,
+      "val": 20
+    },
+    "language_distribution": {
+      "sr": 80,
+      "en": 20
+    },
+    "script_distribution": {
+      "latin": 70,
+      "cyrillic": 30
+    },
+    "difficulty_distribution": {
+      "easy": 50,
+      "hard": 20,
+      "medium": 30
+    },
+    "answerability_distribution": {
+      "ANSWERABLE": 90,
+      "UNANSWERABLE": 10
+    },
+    "category_distribution": {
+      "required_documentation": 11,
+      "citation_correctness": 8,
+      "technical_capacity": 10,
+      "submission_deadlines": 10,
+      "award_criteria": 41,
+      "amendment_interpretation": 10,
+      "unanswerable_questions": 10
+    },
+    "missing_expanded_categories_corpus_gap": [
+      "legal_eligibility",
+      "financial_requirements",
+      "professional_experience",
+      "certifications",
+      "personnel_requirements",
+      "equipment_requirements",
+      "contract_guarantees",
+      "numerical_thresholds",
+      "serbian_script_consistency",
+      "contradictory_evidence",
+      "multi_document_reasoning"
+    ]
+  },
+  "pretrained_runtime": {
+    "sentence_transformers_installed": false,
+    "fastembed_installed": false
+  },
+  "vector_store_exact_benchmark": {
+    "model_id": "local_multilingual_ngram_v2_d128",
+    "dimensions": 128,
+    "vectors_stored": 560,
+    "index_build_ms": 569.52,
+    "estimated_storage_kib": 315.0,
+    "exact_search_latency": {
+      "p50_ms": 7.2,
+      "p95_ms": 12.44,
+      "p99_ms": 14.25,
+      "avg_ms": 8.67
+    }
+  },
+  "cold_start_index_ms": 7338.05,
+  "cold_start_peak_python_mib": 6.169,
+  "process_rss_mib": 126.27,
+  "experiments_operational": {
+    "A_bm25_only": {
+      "queries_evaluated": 30,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 107.91,
+      "p95_ms": 133.51,
+      "p99_ms": 135.1,
+      "avg_ms": 111.76
+    },
+    "B_ngram_dense_baseline": {
+      "queries_evaluated": 30,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 105.5,
+      "p95_ms": 154.24,
+      "p99_ms": 163.52,
+      "avg_ms": 109.88
+    },
+    "C_deterministic_hybrid_rrf": {
+      "queries_evaluated": 30,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 132.4,
+      "p95_ms": 195.64,
+      "p99_ms": 195.97,
+      "avg_ms": 133.44
+    },
+    "F_hybrid_plus_deterministic_rerank": {
+      "queries_evaluated": 30,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 187.65,
+      "p95_ms": 312.24,
+      "p99_ms": 324.17,
+      "avg_ms": 184.38
+    },
+    "H_fixed_chunking_hybrid_rerank": {
+      "queries_evaluated": 30,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 98.37,
+      "p95_ms": 220.16,
+      "p99_ms": 266.09,
+      "avg_ms": 120.68
+    },
+    "I_normalized_transliterated_queries": {
+      "queries_evaluated": 30,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 72.39,
+      "p95_ms": 114.42,
+      "p99_ms": 117.55,
+      "avg_ms": 78.11
+    },
+    "J_multi_query_hybrid_rerank": {
+      "queries_evaluated": 30,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 145.7,
+      "p95_ms": 200.61,
+      "p99_ms": 217.19,
+      "avg_ms": 152.9
+    }
+  },
+  "threshold_sweep_dev_val_only": [
+    {
+      "min_score_threshold": 0.01,
+      "queries": 10,
+      "abstention_rate": 0.0,
+      "answer_coverage_rate": 1.0,
+      "accuracy_status": "UNAVAILABLE_BLOCKED_HUMAN_REVIEW"
+    },
+    {
+      "min_score_threshold": 0.05,
+      "queries": 10,
+      "abstention_rate": 0.0,
+      "answer_coverage_rate": 1.0,
+      "accuracy_status": "UNAVAILABLE_BLOCKED_HUMAN_REVIEW"
+    },
+    {
+      "min_score_threshold": 0.15,
+      "queries": 10,
+      "abstention_rate": 0.0,
+      "answer_coverage_rate": 1.0,
+      "accuracy_status": "UNAVAILABLE_BLOCKED_HUMAN_REVIEW"
+    },
+    {
+      "min_score_threshold": 0.3,
+      "queries": 10,
+      "abstention_rate": 0.0,
+      "answer_coverage_rate": 1.0,
+      "accuracy_status": "UNAVAILABLE_BLOCKED_HUMAN_REVIEW"
+    },
+    {
+      "min_score_threshold": 0.5,
+      "queries": 10,
+      "abstention_rate": 0.8,
+      "answer_coverage_rate": 0.2,
+      "accuracy_status": "UNAVAILABLE_BLOCKED_HUMAN_REVIEW"
+    }
+  ],
+  "synthetic_ocr_fixture_cer_wer": {
+    "cer": 0.0672,
+    "wer": 0.4,
+    "real_scanned_docs_evaluated": 0,
+    "real_ocr_status": "UNAVAILABLE_NO_REAL_SCANNED_PDFS"
+  }
+}

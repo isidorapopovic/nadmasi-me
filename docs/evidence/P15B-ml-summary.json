@@ -1,0 +1,72 @@
+{
+  "chunk_reconciliation": {
+    "db_stored_fixed_chunks": 576,
+    "db_distinct_documents_with_chunks": 135,
+    "db_total_documents": 135,
+    "db_distinct_chunk_hashes": 568,
+    "db_duplicate_chunk_hashes": 8,
+    "db_embedded_chunks_existing": 576,
+    "db_missing_embeddings_existing": 0,
+    "phase14_15_semantic_chunks_active": 560,
+    "phase14_15_semantic_unique_hashes": 552,
+    "discrepancy_576_vs_560_explanation": "576 is the fixed-window chunk count stored in core.document_chunks (Phase 13, avg 549.1 chars); 560 is the structure-aware semantic chunk count produced over the exact same 135 active documents by chunk_layout_elements (Phase 14/15, avg 564.4 chars). Zero documents were dropped."
+  },
+  "pretrained_embedding_e5_small": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "license": "MIT",
+    "dimensions": 384,
+    "cold_load_ms": 105449.44,
+    "rss_before_mib": 103.98,
+    "rss_after_mib": 1267.6,
+    "probe_5_queries_ms": 5529.66,
+    "serbian_latin_vs_cyrillic_cosine": 0.9371,
+    "serbian_latin_vs_english_cosine": 0.9018,
+    "corpus_chunks_total": 560,
+    "corpus_vectors_computed_this_run": 560,
+    "corpus_vectors_reused_from_cache": 0,
+    "corpus_embedding_elapsed_ms": 216061.16,
+    "corpus_throughput_chunks_per_sec": 2.59,
+    "vector_store_storage_kib": 875.0
+  },
+  "pretrained_cross_encoder": {
+    "model_id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "license": "Apache-2.0",
+    "cold_load_ms": 80673.6,
+    "rss_before_mib": 629.76,
+    "rss_after_mib": 1579.5
+  },
+  "experiments_executed": {
+    "EXP-D": {
+      "queries_evaluated": 20,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 50.85,
+      "p95_ms": 65.71,
+      "p99_ms": 65.71,
+      "avg_ms": 59.88
+    },
+    "EXP-E": {
+      "queries_evaluated": 20,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 83.78,
+      "p95_ms": 130.78,
+      "p99_ms": 130.78,
+      "avg_ms": 91.72
+    },
+    "EXP-G": {
+      "queries_evaluated": 20,
+      "passages_reranked_per_query": 10,
+      "result_availability_rate": 1.0,
+      "zero_result_rate": 0.0,
+      "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+      "p50_ms": 653.51,
+      "p95_ms": 712.12,
+      "p99_ms": 712.12,
+      "avg_ms": 640.25
+    }
+  },
+  "dev30_workqueue_prepared": 30
+}

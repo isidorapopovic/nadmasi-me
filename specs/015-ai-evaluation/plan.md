@@ -1,0 +1,8 @@
+# Plan 015 — Phase 15 Implementation & Verification Plan
+
+1. **P15-T01 & P15-T02:** Independently verify live DB inventory (`procurement_intel`), `data/eval/annotations.json`, skipped pytest reasons, and installed ML runtime packages.
+2. **P15-T03, P15-T05, P15-T06:** Build `src/procurement_intel/eval/governance.py` — audit all 100 candidate questions, enrich candidate ground-truth records (`UNVERIFIED`), create procedure-grouped `dev` / `val` / `frozen_test` dataset splits with document checksums, and map coverage across all 18 evaluation categories.
+3. **P15-T04:** Extend `annotations.py`, `commercial_routes.py`, and `EvaluationPage.tsx` with all 8 human reviewer actions (`APPROVE`, `CORRECT_ANSWER`, `CORRECT_EVIDENCE`, `CHANGE_LOCATOR`, `REJECT`, `MARK_UNANSWERABLE`, `FLAG_AMBIGUOUS`, `REQUEST_EXPERT_REVIEW`) and strict completeness gates.
+4. **P15-T07 – P15-T11:** Implement `src/procurement_intel/search/semantic_models.py` (pluggable pretrained E5/BGE/MiniLM dense & cross-encoder adapters + multi-model `VectorModelStore` preventing incompatible dimension mixing) and `scripts/run_phase15_experiments.py` covering Experiments A–J with cold-start & warm-run p50/p95/p99 latency and RSS/peak-allocation memory telemetry.
+5. **P15-T12 – P15-T19:** Implement `src/procurement_intel/eval/metrics.py` (`Precision@K`, `Recall@K`, `MRR`, `nDCG@K`, `MAP`, requirement extraction P/R/F1, citation validity vs entailment, OCR CER/WER, confidence/abstention calibration) and `src/procurement_intel/eval/experiment_registry.py` (JSON + CSV export).
+6. **P15-T20:** Add `tests/integration/test_phase15_evaluation_platform.py`, run full isolated PG16 regression suite, Bandit scan, frontend strict typecheck + build, and publish all 15 required Phase 15 reports.

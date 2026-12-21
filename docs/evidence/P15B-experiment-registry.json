@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "experiments": [
+    {
+      "experiment_id": "EXP-D-PRETRAINED-E5-SMALL",
+      "dataset_version": "phase15-v1.0.0 (dev+val)",
+      "model_id": "intfloat/multilingual-e5-small",
+      "model_revision": "huggingface-cpu-live",
+      "embedding_dimensions": 384,
+      "retrieval_config": {
+        "mode": "pretrained_dense_exact"
+      },
+      "chunking_config": {
+        "type": "semantic",
+        "chunks": 560
+      },
+      "reranking_config": {
+        "enabled": false
+      },
+      "random_seed": 42,
+      "git_commit": "fe19433",
+      "runtime_env": "Python 3.13.3 (Windows)",
+      "hardware": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+      "metrics": {
+        "queries_evaluated": 20,
+        "result_availability_rate": 1.0,
+        "zero_result_rate": 0.0,
+        "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+        "p50_ms": 50.85,
+        "p95_ms": 65.71,
+        "p99_ms": 65.71,
+        "avg_ms": 59.88
+      },
+      "elapsed_ms": 1197.66,
+      "rss_mib": 1582.27,
+      "peak_python_mib": 13.282,
+      "status": "COMPLETED",
+      "failure_details": null,
+      "recorded_at_utc": "2026-12-21T22:50:07.663747+00:00"
+    },
+    {
+      "experiment_id": "EXP-E-BM25-PLUS-E5-SMALL",
+      "dataset_version": "phase15-v1.0.0 (dev+val)",
+      "model_id": "intfloat/multilingual-e5-small",
+      "model_revision": "huggingface-cpu-live",
+      "embedding_dimensions": 384,
+      "retrieval_config": {
+        "mode": "bm25_plus_pretrained_e5_rrf"
+      },
+      "chunking_config": {
+        "type": "semantic",
+        "chunks": 560
+      },
+      "reranking_config": {
+        "enabled": false
+      },
+      "random_seed": 42,
+      "git_commit": "fe19433",
+      "runtime_env": "Python 3.13.3 (Windows)",
+      "hardware": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+      "metrics": {
+        "queries_evaluated": 20,
+        "result_availability_rate": 1.0,
+        "zero_result_rate": 0.0,
+        "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+        "p50_ms": 83.78,
+        "p95_ms": 130.78,
+        "p99_ms": 130.78,
+        "avg_ms": 91.72
+      },
+      "elapsed_ms": 1834.36,
+      "rss_mib": 1583.51,
+      "peak_python_mib": 13.282,
+      "status": "COMPLETED",
+      "failure_details": null,
+      "recorded_at_utc": "2026-12-21T22:50:09.544064+00:00"
+    },
+    {
+      "experiment_id": "EXP-G-HYBRID-CROSS-ENCODER",
+      "dataset_version": "phase15-v1.0.0 (dev+val)",
+      "model_id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "model_revision": "huggingface-cpu-live",
+      "embedding_dimensions": 0,
+      "retrieval_config": {
+        "mode": "bm25_plus_e5_plus_cross_encoder"
+      },
+      "chunking_config": {
+        "type": "semantic",
+        "chunks": 560
+      },
+      "reranking_config": {
+        "type": "pretrained_cross_encoder",
+        "model_id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        "top_k": 10
+      },
+      "random_seed": 42,
+      "git_commit": "fe19433",
+      "runtime_env": "Python 3.13.3 (Windows)",
+      "hardware": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+      "metrics": {
+        "queries_evaluated": 20,
+        "passages_reranked_per_query": 10,
+        "result_availability_rate": 1.0,
+        "zero_result_rate": 0.0,
+        "human_ground_truth_relevance": "BLOCKED_HUMAN_REVIEW (0 verified labels)",
+        "p50_ms": 653.51,
+        "p95_ms": 712.12,
+        "p99_ms": 712.12,
+        "avg_ms": 640.25
+      },
+      "elapsed_ms": 12804.99,
+      "rss_mib": 1604.21,
+      "peak_python_mib": 13.282,
+      "status": "COMPLETED",
+      "failure_details": null,
+      "recorded_at_utc": "2026-12-21T22:50:22.426699+00:00"
+    }
+  ]
+}
