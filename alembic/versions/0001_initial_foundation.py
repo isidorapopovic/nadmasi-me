@@ -31,6 +31,24 @@ def upgrade() -> None:
         for schema in ALL_SCHEMAS:
             op.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
         Base.metadata.create_all(bind=bind, checkfirst=True)
+        op.execute(
+            """
+            DO $$
+            BEGIN
+                IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'proc_ingestor') THEN
+                    GRANT USAGE ON SCHEMA meta, stg, core, mart TO proc_ingestor;
+                    GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA meta, stg, core, mart TO proc_ingestor;
+                    GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA meta, stg, core, mart TO proc_ingestor;
+                END IF;
+                IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'proc_api_ro') THEN
+                    REVOKE ALL ON SCHEMA meta, stg FROM proc_api_ro;
+                    GRANT USAGE ON SCHEMA core, mart TO proc_api_ro;
+                    GRANT SELECT ON ALL TABLES IN SCHEMA core, mart TO proc_api_ro;
+                END IF;
+            END
+            $$;
+            """
+        )
     else:
         translated = bind.execution_options(schema_translate_map=SQLITE_SCHEMA_TRANSLATE_MAP)
         Base.metadata.create_all(bind=translated, checkfirst=True)
@@ -42,8 +60,6 @@ def downgrade() -> None:
 
     if is_pg:
         Base.metadata.drop_all(bind=bind, checkfirst=True)
-        for schema in reversed(ALL_SCHEMAS):
-            op.execute(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
     else:
         translated = bind.execution_options(schema_translate_map=SQLITE_SCHEMA_TRANSLATE_MAP)
         Base.metadata.drop_all(bind=translated, checkfirst=True)

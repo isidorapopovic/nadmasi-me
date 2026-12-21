@@ -19,6 +19,16 @@ from procurement_intel.db.models.enrichment import (
     FieldProvenance,
     OfferBidder,
 )
+from procurement_intel.db.models.intelligence import (
+    AlertSubscription,
+    AmendmentEvent,
+    DocumentChunk,
+)
+from procurement_intel.db.models.lifecycle import (
+    DataQualityReport,
+    EntityResolutionCandidate,
+    ProcurementLifecycleEvent,
+)
 from procurement_intel.db.models.meta import (
     FailedIngestionRecord,
     IngestionCheckpoint,
@@ -27,17 +37,23 @@ from procurement_intel.db.models.meta import (
 )
 
 __all__ = [
+    "AlertSubscription",
+    "AmendmentEvent",
     "Company",
     "Contract",
     "ContractAmendment",
+    "DataQualityReport",
+    "DocumentChunk",
     "DocumentExtraction",
     "DocumentVersion",
+    "EntityResolutionCandidate",
     "ExtractedRequirement",
     "FailedIngestionRecord",
     "FieldProvenance",
     "IngestionCheckpoint",
     "IngestionRun",
     "OfferBidder",
+    "ProcurementLifecycleEvent",
     "RawArtifact",
     "Tender",
     "TenderAward",
