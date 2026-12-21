@@ -225,6 +225,35 @@ async function apiGet<T>(
   return (await res.json()) as T;
 }
 
+async function apiPost<T>(
+  path: string,
+  body: Record<string, unknown>,
+  bearerToken?: string,
+): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (bearerToken) {
+    headers.Authorization = `Bearer ${bearerToken}`;
+  }
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const errBody = await res.json();
+      if (errBody && typeof errBody.detail === 'string') {
+        detail = `${detail}: ${errBody.detail}`;
+      }
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as T;
+}
+
 export const api = {
   health: () => apiGet<HealthResponse>('/health'),
   analyticsOverview: () => apiGet<AnalyticsOverview>('/analytics/overview'),
@@ -250,4 +279,282 @@ export const api = {
     apiGet<IngestionStatusResponse>('/admin/ingestion-status', undefined, token),
   dataFreshness: (token: string) =>
     apiGet<DataFreshnessResponse>('/admin/data-freshness', undefined, token),
+  competitionIntelligence: () =>
+    apiGet<{
+      generated_at_utc: string;
+      methodology: string;
+      items: Array<{
+        cpv_code: string;
+        currency: string;
+        tender_count: number;
+        disclosed_bid_tender_count: number;
+        single_bid_count: number;
+        single_bid_rate: number | null;
+        avg_bidder_count: number | null;
+        cancellation_rate: number;
+        hhi_concentration: number | null;
+        data_completeness_score: number;
+      }>;
+    }>('/intelligence/competition'),
+  hybridSearch: (q: string, mode: 'lexical' | 'semantic' | 'hybrid' = 'hybrid') =>
+    apiGet<{
+      query: string;
+      mode: string;
+      total: number;
+      items: Array<{
+        chunk_id: string;
+        document_id: string;
+        tender_id: string | null;
+        tender_title: string | null;
+        page_number: number | null;
+        sheet_name: string | null;
+        source_url: string | null;
+        snippet: string;
+        lexical_score: number;
+        semantic_score: number;
+        rrf_score: number;
+      }>;
+    }>('/search/hybrid', { q, mode }),
+  documentQa: (question: string) =>
+    apiGet<{
+      question: string;
+      answer_sr: string;
+      abstained: boolean;
+      grounding_verified: boolean;
+      human_review_notice: string;
+      citations: Array<{
+        chunk_id: string;
+        document_id: string;
+        page_number: number | null;
+        quoted_excerpt: string;
+      }>;
+    }>('/ai/qa', { question }),
+  competitorIntelligence: () =>
+    apiGet<{
+      methodology_note_sr: string;
+      actors: Array<{
+        company_id: string;
+        legal_name_raw: string;
+        pib: string | null;
+        observed_bids_count: number;
+        observed_awards_count: number;
+        observed_contracts_count: number;
+        observed_win_rate: number | null;
+      }>;
+    }>('/intelligence/competitors'),
+  sourceCoverage: () =>
+    apiGet<{
+      data_categories: string[];
+      sources: Array<{
+        source_id: string;
+        name: string;
+        owner: string;
+        classification: string;
+        automated_ingestion_permitted: boolean;
+        license_code: string;
+        formats: string[];
+        historical_coverage: string;
+        notes: string;
+      }>;
+    }>('/sources/coverage'),
+  uploadAdminExport: (
+    payload: { filename: string; content_base64: string; source_system?: string; natural_id_field?: string },
+    token: string,
+  ) =>
+    apiPost<{
+      manifest: {
+        file_name: string;
+        file_sha256: string;
+        file_format: string;
+        total_rows: number;
+        valid_rows: number;
+        duplicate_rows: number;
+        quarantined_rows: number;
+        quarantine_errors: string[];
+      };
+      preview_ids: string[];
+    }>('/admin/uploads/export', payload, token),
+  listEvalAnnotations: () =>
+    apiGet<{
+      total: number;
+      approved: number;
+      target_questions: number;
+      items: Array<{
+        id: string;
+        question: string;
+        script: 'latin' | 'cyrillic';
+        expected_answer: string;
+        document_id: string;
+        page_number: number | null;
+        evidence_quotation: string;
+        reviewer_name: string;
+        reviewer_comment: string;
+        should_abstain: boolean;
+        human_approved: boolean;
+        approved_by: string | null;
+        approved_at_utc: string | null;
+      }>;
+    }>('/eval/annotations'),
+  createEvalAnnotation: (payload: Record<string, unknown>, token: string) =>
+    apiPost<Record<string, unknown>>('/eval/annotations', payload, token),
+  approveEvalAnnotation: (id: string, reviewer_name: string, token: string, comment?: string) =>
+    apiPost<Record<string, unknown>>(`/eval/annotations/${id}/approve`, { reviewer_name, comment }, token),
+  decideEvalAnnotation: (
+    id: string,
+    payload: {
+      action:
+        | 'APPROVE'
+        | 'REJECT'
+        | 'CORRECT'
+        | 'CORRECT_ANSWER'
+        | 'CORRECT_EVIDENCE'
+        | 'CHANGE_LOCATOR'
+        | 'MARK_UNANSWERABLE'
+        | 'FLAG_AMBIGUOUS'
+        | 'REQUEST_EXPERT_REVIEW';
+      reviewer_name: string;
+      expected_answer?: string;
+      evidence_quotation?: string;
+      page_number?: number;
+      structural_locator?: string;
+      comment?: string;
+    },
+    token: string,
+  ) => apiPost<Record<string, unknown>>(`/eval/annotations/${id}/decision`, payload, token),
+  assessBundle: (payload: {
+    procedure_id: string;
+    documents: Array<{
+      filename: string;
+      content_base64: string;
+      version_number: number;
+      confirmed_amendment: boolean;
+    }>;
+    question?: string;
+  }) =>
+    apiPost<{
+      bundle_id: string;
+      procedure_id: string;
+      documents: Array<{
+        document_id: string;
+        filename: string;
+        category: string;
+        version_number: number;
+        parse_status: string;
+        pages: number | null;
+        chunk_count: number;
+        requirement_count: number;
+        content_sha256: string;
+      }>;
+      total_chunks: number;
+      total_requirements: number;
+      requirements: Array<{
+        requirement_id: string;
+        category: string;
+        original_text: string;
+        obligation: string;
+        numeric_threshold: number | null;
+        unit: string | null;
+        currency: string | null;
+        applicable_deadline: string | null;
+        evidence_quotation: string;
+        document_id: string;
+        structural_locator: string;
+        confidence: number;
+        human_review_status: string;
+      }>;
+      amendment_comparison: {
+        confirmed_amendment: boolean;
+        relationship_status: string;
+        total_changes: number;
+        changes: Array<{
+          change_type: string;
+          category: string;
+          summary: string;
+          old_value: string | null;
+          new_value: string | null;
+        }>;
+      } | null;
+      grounded_qa: {
+        question: string;
+        query_class: string;
+        abstained: boolean;
+        answer: string;
+        confidence: number;
+        contradictions: string[];
+        review_recommendation: string;
+        citations: Array<{
+          document_id: string;
+          structural_locator: string;
+          section_heading: string;
+          quotation: string;
+          citation_verified: boolean;
+        }>;
+      } | null;
+      missing_information: string[];
+    }>('/commercial/assess-bundle', payload),
+  assessDocument: (payload: Record<string, unknown>) =>
+    apiPost<{
+      document_id: string;
+      filename: string;
+      document_sha256: string;
+      parse_status: string;
+      page_count: number | null;
+      required_document_checklist: Array<{ document_item: string; priority: string; evidence_excerpt: string }>;
+      detected_deadlines: Array<{ detected_dates: string[]; page_number: number | null; excerpt: string }>;
+      required_certifications_detected: string[];
+      disqualification_risks: Array<{ risk_type: string; severity: string; detail_sr: string }>;
+      eligibility: {
+        mandatory_requirements: Array<{ category: string; quoted_excerpt: string; page_number: number | null }>;
+        optional_requirements: Array<{ category: string; quoted_excerpt: string; page_number: number | null }>;
+        scoring_criteria: Array<{ category: string; quoted_excerpt: string; page_number: number | null }>;
+      };
+      disclaimer_sr: string;
+      markdown_report: string;
+    }>('/commercial/assess-document', payload),
+  askDocument: (payload: { filename: string; content_base64: string; question: string }) =>
+    apiPost<{
+      question: string;
+      abstained: boolean;
+      answer_sr: string;
+      human_review_notice: string;
+      citations: Array<{ document_id: string; line_number: number; quoted_excerpt: string }>;
+    }>('/commercial/ask-document', payload),
+  liveMetrics: () =>
+    apiGet<{
+      totals: {
+        unique_procedures: number;
+        notices: number;
+        awards: number;
+        contracts: number;
+        suppliers: number;
+        contracting_authorities: number;
+        lifecycle_events: number;
+      };
+      scope_split: {
+        serbian_domestic_procedures: number;
+        international_serbia_procedures: number;
+      };
+      missing_fields: {
+        tenders_missing_cpv: number;
+        tenders_missing_estimated_value: number;
+        tenders_missing_published_date: number;
+      };
+      source_breakdown: Array<{
+        source_system: string;
+        scope: string;
+        procedures_count: number;
+        earliest_published_date: string | null;
+        latest_published_date: string | null;
+      }>;
+      entity_resolution_review_queue: {
+        pending_count: number;
+        items: Array<{
+          id: string;
+          left_company_id: string;
+          right_company_id: string;
+          confidence_score: number;
+          status: string;
+        }>;
+      };
+    }>('/sources/live-metrics'),
 };

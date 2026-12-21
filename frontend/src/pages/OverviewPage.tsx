@@ -66,6 +66,15 @@ export function OverviewPage({ onOpenTender, onNavigate }: Props) {
         </span>
       </div>
 
+      <div className="panel" style={{ marginBottom: 16 }}>
+        <p className="page-subtitle" style={{ margin: 0 }}>
+          <strong>Obuhvat izvora i svežina:</strong>{' '}
+          <code>data.gov.rs</code> (istorijski 2013–2020, licenca <code>sodl</code>) ·{' '}
+          <code>TED Europa v3</code> (aktuelni EU/IPA postupci za Srbiju, komercijalna upotreba dozvoljena) ·{' '}
+          korisnički otpremljeni izvozi i dokumentacija (<code>Procena tendera</code> radi nezavisno od portala).
+        </p>
+      </div>
+
       <div className="kpi-grid">
         <div className="panel" style={{ marginBottom: 0 }}>
           <p className="kpi-label">Ukupno postupaka</p>

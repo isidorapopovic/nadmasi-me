@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { AdminPage } from './pages/AdminPage';
 import { CompaniesPage } from './pages/CompaniesPage';
 import { ContractsPage } from './pages/ContractsPage';
+import { EvaluationPage } from './pages/EvaluationPage';
+import { IntelligencePage } from './pages/IntelligencePage';
 import { OverviewPage } from './pages/OverviewPage';
+import { TenderAssessmentPage } from './pages/TenderAssessmentPage';
 import { TenderDetailPage } from './pages/TenderDetailPage';
 import { TenderExplorerPage } from './pages/TenderExplorerPage';
 
@@ -14,8 +17,11 @@ function getCurrentRoute(): string {
 const NAV_ITEMS = [
   { path: '/', label: 'Pregled' },
   { path: '/tenders', label: 'Postupci' },
+  { path: '/assess', label: 'Procena tendera' },
   { path: '/companies', label: 'Subjekti' },
   { path: '/contracts', label: 'Ugovori' },
+  { path: '/intelligence', label: 'Analitika i AI' },
+  { path: '/evaluation', label: 'Evaluacija' },
   { path: '/admin', label: 'Administracija' },
 ];
 
@@ -68,10 +74,16 @@ export function App() {
           />
         ) : route === '/tenders' ? (
           <TenderExplorerPage onOpenTender={(id) => navigate(`/tenders/${id}`)} />
+        ) : route === '/assess' ? (
+          <TenderAssessmentPage />
         ) : route === '/companies' ? (
           <CompaniesPage />
         ) : route === '/contracts' ? (
           <ContractsPage />
+        ) : route === '/intelligence' ? (
+          <IntelligencePage />
+        ) : route === '/evaluation' ? (
+          <EvaluationPage />
         ) : route === '/admin' ? (
           <AdminPage />
         ) : (
