@@ -13,7 +13,6 @@ from sqlalchemy.orm import Session
 from procurement_intel.db.models import (
     FailedIngestionRecord,
     IngestionCheckpoint,
-    IngestionRun,
     Tender,
     TenderVersion,
 )

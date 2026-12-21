@@ -7,10 +7,10 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from alembic import command
 from alembic.config import Config
 from sqlalchemy.orm import Session
 
+from alembic import command
 from procurement_intel.db import DatabaseSessionManager
 from procurement_intel.storage import LocalRawArtifactStore
 

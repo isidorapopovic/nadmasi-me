@@ -6,10 +6,10 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 
+from alembic import command
 from procurement_intel.api import create_app
 from procurement_intel.db import DatabaseSessionManager
 from procurement_intel.pipeline import ingest_bundle_bytes

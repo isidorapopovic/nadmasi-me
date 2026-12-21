@@ -47,7 +47,7 @@ def test_document_versioning_dedup_and_failure_isolation(
     db_session.add_all([tender, doc])
     db_session.flush()
 
-    v1_bytes = "Kriterijum za dodelu: ekonomski najpovoljnija ponuda.\nLicenca: obavezno.".encode()
+    v1_bytes = b"Kriterijum za dodelu: ekonomski najpovoljnija ponuda.\nLicenca: obavezno."
     r1 = process_document_bytes(
         session=db_session, document=doc, data=v1_bytes, storage_root=tmp_path / "docs"
     )
