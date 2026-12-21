@@ -17,6 +17,12 @@ dependencies = [
     "psycopg[binary]>=3.2.0",
     "pandas>=2.2.0",
     "click>=8.1.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "requests>=2.32.0",
+    "openpyxl>=3.1.0",
+    "pypdf>=4.0.0",
+    "defusedxml>=0.7.1",
 ]
 
 [project.optional-dependencies]
@@ -24,6 +30,14 @@ dev = [
     "pytest>=8.0.0",
     "ruff>=0.6.0",
     "mypy>=1.11.0",
+]
+ml = [
+    "sentence-transformers==6.3.0",
+    "transformers==5.27.1",
+    "tokenizers==0.23.3",
+    "huggingface-hub==2.8.0",
+    "torch==2.11.0",
+    "psutil>=6.0.0",
 ]
 
 [project.scripts]

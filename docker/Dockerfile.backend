@@ -3,12 +3,19 @@ FROM python:3.12-slim AS builder
 WORKDIR /build
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install --no-cache-dir --prefix=/install . fastapi uvicorn[standard]
+RUN pip install --no-cache-dir --prefix=/install . fastapi==0.168.4 "uvicorn[standard]==0.58.0" pytesseract==0.3.13 Pillow==13.0.0
 
 FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     TZ=UTC
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tesseract-ocr \
+    tesseract-ocr-srp \
+    tesseract-ocr-srp-latn \
+    tesseract-ocr-eng \
+    poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system appgroup && useradd --system --gid appgroup --create-home appuser
 WORKDIR /app
 COPY --from=builder /install /usr/local

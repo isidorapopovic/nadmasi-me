@@ -41,6 +41,7 @@ htmlcov/
 node_modules/
 frontend/node_modules/
 frontend/dist/
+frontend/test-results/
 *.tsbuildinfo
 
 # Logs & temporary files
@@ -53,3 +54,10 @@ frontend/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Private local Docker audit reports
+/docs/docker-audit/
+
+# Local Docker backups and exports
+/docker-backups/
+/docker-exports/
