@@ -18,7 +18,6 @@ from sqlalchemy.orm import Session
 from procurement_intel.db.models import (
     Company,
     Contract,
-    ContractAmendment,
     FailedIngestionRecord,
     IngestionCheckpoint,
     IngestionRun,
